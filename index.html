@@ -104,9 +104,11 @@ details.seats:not([open]) > summary::after { content: "▸"; }
   background: var(--focus); color: #fff; font-size: 10px; line-height: 16px;
   padding: 0 6px; border-radius: 8px; font-weight: 700;
 }
-.seat .zh { display: block; font-size: 12px; font-weight: 700; line-height: 1.15; }
+.seat .zh { display: block; font-size: 13px; font-weight: 700; line-height: 1.15; }
 .seat.tight .zh { font-size: 11px; }
-.seat .en { display: block; font-size: 9px; font-weight: 500; color: var(--muted); line-height: 1.1; margin-top: 1px; }
+.actrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; }
+.actsiz { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
+#pfSize { min-height: 0; }
 .foot { color: var(--faint); font-size: 12px; text-align: center; margin: 8px 12px 0; }
 </style>
 </head>
@@ -128,6 +130,7 @@ details.seats:not([open]) > summary::after { content: "▸"; }
       <div class="ranks" id="ranks"></div>
       <div class="row" id="suits"></div>
       <div class="row" style="margin-top:8px" id="situ"></div>
+      <div class="row" style="margin-top:6px" id="pfSize"></div>
       <div class="row" style="margin-top:8px">
         <button type="button" class="btn primary wide" id="next">下一手</button>
       </div>
@@ -331,7 +334,50 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
     return { win: win, tie: tie, loss: 1 - win - tie, n: 40000 };
   }
 
-  var state = { n: 6, dealer: 0, hero: 0, placingD: false, situ: "open", hole: [], board: [], rank: null, suit: null };
+  function analyzeMade(hole, board) {
+    var best = describeBest(hole, board), cat = best.cat;
+    var h0 = hole[0] >> 2, h1 = hole[1] >> 2;
+    var br = [0,0,0,0,0,0,0,0,0,0,0,0,0], boardMax = -1, i, r;
+    for (i = 0; i < board.length; i++) { r = board[i] >> 2; br[r]++; if (r > boardMax) boardMax = r; }
+    var pocket = h0 === h1;
+    var overpair = pocket && cat === 1 && h0 > boardMax;
+    var set = pocket && br[h0] >= 1 && cat >= 3;
+    var trips = !pocket && cat === 3 && (br[h0] >= 2 || br[h1] >= 2);
+    var topPair = !pocket && cat === 1 && (h0 === boardMax || h1 === boardMax);
+    var twoPair = cat === 2 && h0 !== h1 && br[h0] && br[h1];
+    var monster = cat >= 4 || set || trips || cat >= 6;
+    var strong = monster || twoPair || overpair || topPair || cat >= 2;
+    return { cat: cat, overpair: overpair, topPair: topPair, set: set, twoPair: twoPair, trips: trips, monster: monster, strong: strong };
+  }
+  function drawKind(tips) {
+    var good = false, any = tips.length > 0, i;
+    for (i = 0; i < tips.length; i++) {
+      if (tips[i].indexOf("同花听牌") === 0 || tips[i].indexOf("两头顺听牌") === 0 || tips[i].indexOf("双卡顺听牌") === 0 || tips[i].indexOf("多重顺听牌") === 0) good = true;
+    }
+    return { good: good, any: any };
+  }
+  function postflopAdvice(hole, board, eqObj, opps, faced, size) {
+    var E = eqObj ? (eqObj.win + eqObj.tie / 2) : 0;
+    var made = analyzeMade(hole, board);
+    var draws = drawKind(findDraws(hole, board));
+    var river = board.length >= 5;
+    if (!faced) {
+      var fair = Math.max(0.5, 1.6 / (opps + 1));
+      if (made.strong || E >= fair) {
+        var siz = (made.monster || made.twoPair || made.overpair || E >= 0.7) ? "⅔池" : "半池";
+        return { action: "bet", text: "下注", size: siz };
+      }
+      if (!river && draws.good && opps <= 2) return { action: "bet", text: "下注", size: "半池" };
+      return { action: "check", text: "过牌", size: "" };
+    }
+    var req = size === "big" ? 0.33 : 0.25;
+    if (!river && draws.any) req -= 0.05;
+    if ((made.monster && E >= 0.58) || (made.strong && E >= 0.7)) return { action: "raise", text: "加注", size: "" };
+    if (E >= req) return { action: "call", text: "跟注", size: "" };
+    return { action: "fold", text: "弃牌", size: "" };
+  }
+
+  var state = { n: 6, dealer: 0, hero: 0, placingD: false, situ: "open", pfSitu: "none", pfSize: "small", hole: [], board: [], rank: null, suit: null };
   var eq = null, jobId = 0, worker = null, workerUrl = null;
 
   function makeWorker() {
@@ -364,13 +410,14 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
   }
   function startEquity() {
     cancelJob();
-    eq = null;
-    if (state.hole.length !== 2) return;
+    if (state.hole.length !== 2) { eq = null; return; }
     var opps = state.n - 1;
     if (state.board.length === 0) {
       eq = preflopEq(state.hole[0], state.hole[1], opps);
       return;
     }
+    var quick = simulate(state.hole[0], state.hole[1], state.board, state.board.length, opps, 800);
+    eq = quick;
     var id = jobId;
     var msg = { id: id, hole0: state.hole[0], hole1: state.hole[1], board: state.board.slice(), nBoard: state.board.length, opps: opps, quick: 2000, total: 20000 };
     if (worker) {
@@ -426,9 +473,12 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
     var facing = state.situ === "raise" && pos !== firstToAct(n);
     var html = '<div class="posline">' + n + " 人 · " + posFull(pos) + "</div>";
     if (state.hole.length === 2) {
-      var act = actionOf(state.hole[0], state.hole[1], n, pos, facing);
-      html += '<div class="act ' + act + '">' + ZH_ACT[act] + "</div>";
       if (state.board.length >= 3) {
+        var pf = postflopAdvice(state.hole, state.board, eq, n - 1, state.pfSitu === "bet", state.pfSize);
+        var cls = pf.action === "bet" || pf.action === "raise" ? "raise" : pf.action === "call" ? "call" : pf.action === "fold" ? "fold" : "check";
+        html += '<div class="actrow"><div class="act ' + cls + '">' + pf.text + "</div>";
+        if (pf.size) html += '<div class="actsiz">' + pf.size + "</div>";
+        html += "</div>";
         var best = describeBest(state.hole, state.board);
         var draws = findDraws(state.hole, state.board);
         html += '<div class="handline"><span>' + best.title + "</span>";
@@ -438,6 +488,9 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
           html += "</span>";
         }
         html += "</div>";
+      } else {
+        var act = actionOf(state.hole[0], state.hole[1], n, pos, facing);
+        html += '<div class="act ' + act + '">' + ZH_ACT[act] + "</div>";
       }
       if (eq) {
         html += '<div class="eq"><div><b class="tone-call">' + pct(eq.win) + "</b><span>胜</span></div>";
@@ -463,15 +516,26 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
       var cls = "seat" + (i === state.hero ? " me" : "") + (code === "BTN/SB" ? " tight" : "");
       var d = i === state.dealer ? '<span class="d">庄</span>' : "";
       var me = i === state.hero ? '<span class="me-tag">我</span>' : "";
-      var who = '<span class="zh">' + posZh(code) + '</span><span class="en">' + code + "</span>";
+      var who = '<span class="zh">' + posZh(code) + "</span>";
       html += '<button type="button" class="' + cls + '" data-seat="' + i + '" style="left:' + x + "%;top:" + y + '%">' + d + me + who + "</button>";
     }
     document.getElementById("table").innerHTML = html;
     document.getElementById("placeD").className = "btn wide" + (state.placingD ? " on" : "");
     document.getElementById("placeD").textContent = state.placingD ? "点座位放庄" : "放庄家";
-    var situ = '<button type="button" class="btn wide' + (state.situ === "open" ? " on" : "") + '" data-situ="open">没人入池</button>';
-    situ += '<button type="button" class="btn wide' + (state.situ === "raise" ? " on" : "") + '" data-situ="raise">前面有人加注</button>';
+    var situ = "", pfSize = "";
+    if (state.board.length >= 3) {
+      situ += '<button type="button" class="btn wide' + (state.pfSitu === "none" ? " on" : "") + '" data-pfsitu="none">没人下注</button>';
+      situ += '<button type="button" class="btn wide' + (state.pfSitu === "bet" ? " on" : "") + '" data-pfsitu="bet">有人下注</button>';
+      if (state.pfSitu === "bet") {
+        pfSize += '<button type="button" class="btn wide' + (state.pfSize === "small" ? " on" : "") + '" data-pfsize="small">小注(≤半池)</button>';
+        pfSize += '<button type="button" class="btn wide' + (state.pfSize === "big" ? " on" : "") + '" data-pfsize="big">大注(满池)</button>';
+      }
+    } else {
+      situ += '<button type="button" class="btn wide' + (state.situ === "open" ? " on" : "") + '" data-situ="open">没人入池</button>';
+      situ += '<button type="button" class="btn wide' + (state.situ === "raise" ? " on" : "") + '" data-situ="raise">前面有人加注</button>';
+    }
     document.getElementById("situ").innerHTML = situ;
+    document.getElementById("pfSize").innerHTML = pfSize;
     var hs = "", bs = "", k;
     for (k = 0; k < 2; k++) hs += state.hole[k] !== undefined ? faceHtml(state.hole[k], true) : emptyHtml();
     for (k = 0; k < 5; k++) bs += state.board[k] !== undefined ? faceHtml(state.board[k], true) : emptyHtml();
@@ -490,11 +554,12 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
   }
 
   document.querySelector(".wrap").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-n], [data-seat], [data-situ], [data-rank], [data-suit], [data-card], #placeD, #next");
+    var t = e.target.closest("[data-n], [data-seat], [data-situ], [data-pfsitu], [data-pfsize], [data-rank], [data-suit], [data-card], #placeD, #next");
     if (!t) return;
     if (t.id === "placeD") { state.placingD = !state.placingD; render(); return; }
     if (t.id === "next") {
       state.hole = []; state.board = []; state.rank = null; state.suit = null;
+      state.pfSitu = "none"; state.pfSize = "small";
       state.dealer = (state.dealer + 1) % state.n;
       cancelJob(); eq = null; render(); return;
     }
@@ -506,6 +571,8 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
       startEquity(); render(); return;
     }
     if (t.dataset.situ) { state.situ = t.dataset.situ; render(); return; }
+    if (t.dataset.pfsitu) { state.pfSitu = t.dataset.pfsitu; render(); return; }
+    if (t.dataset.pfsize) { state.pfSize = t.dataset.pfsize; render(); return; }
     if (t.dataset.rank) { state.rank = +t.dataset.rank; tryAdd(); render(); return; }
     if (t.dataset.suit) { state.suit = +t.dataset.suit; tryAdd(); render(); return; }
     if (t.dataset.card) { addCard(+t.dataset.card); render(); return; }
