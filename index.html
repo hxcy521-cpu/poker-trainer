@@ -2,90 +2,99 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>德州扑克练习计算器</title>
 <style>
 :root {
-  --bg: #f4f2ee;
-  --paper: #fffcf8;
-  --text: #1c1b19;
-  --muted: #5c584f;
-  --faint: #8a857a;
-  --line: #d8d3c8;
-  --focus: #2f6fed;
-  --accent: #1f5fd6;
-  --success: #1b7a3a;
-  --danger: #c42b22;
-  --warn: #9a5b00;
-  --subtle: #ece8e0;
-  --felt: #2c4a3a;
-  --felt-ink: #e8f0ea;
-  --raise-bg: #e8effc;
-  --call-bg: #e6f5ea;
-  --fold-bg: #fdecea;
-  --check-bg: #ece8e0;
+  --bg: #f4f2ee; --paper: #fffcf8; --text: #1c1b19; --muted: #5c584f; --faint: #8a857a;
+  --line: #d8d3c8; --focus: #2f6fed; --accent: #1f5fd6; --success: #1b7a3a; --danger: #c42b22;
+  --subtle: #ece8e0; --felt: #2c4a3a; --felt-ink: #e8f0ea;
+  --raise-bg: #e8effc; --call-bg: #e6f5ea; --fold-bg: #fdecea; --check-bg: #ece8e0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #161512;
-    --paper: #221f1b;
-    --text: #f2efe9;
-    --muted: #b7b1a6;
-    --faint: #8d877c;
-    --line: #3c3832;
-    --focus: #6b9bff;
-    --accent: #7aa4ff;
-    --success: #5dce7a;
-    --danger: #ff7a70;
-    --warn: #e0a13a;
-    --subtle: #2c2924;
-    --felt: #1c3328;
-    --felt-ink: #d6e6db;
-    --raise-bg: #1c2a44;
-    --call-bg: #173224;
-    --fold-bg: #3a1c1a;
-    --check-bg: #2c2924;
+    --bg: #161512; --paper: #221f1b; --text: #f2efe9; --muted: #b7b1a6; --faint: #8d877c;
+    --line: #3c3832; --focus: #6b9bff; --accent: #7aa4ff; --success: #5dce7a; --danger: #ff7a70;
+    --subtle: #2c2924; --felt: #1c3328; --felt-ink: #d6e6db;
+    --raise-bg: #1c2a44; --call-bg: #173224; --fold-bg: #3a1c1a; --check-bg: #2c2924;
   }
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; touch-action: manipulation; }
 html, body { margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.45 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
-body { padding: 12px 12px 32px; }
+  font: 16px/1.35 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+body { padding: 0 0 16px; }
 .wrap { max-width: 440px; margin: 0 auto; }
-h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02em; }
-.lead { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 0 0 12px; }
-.label { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.results {
+  position: sticky; top: 0; z-index: 30; background: var(--paper);
+  border-bottom: 1px solid var(--line); padding: 10px 12px 12px;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+.posline { font-size: 14px; font-weight: 700; color: var(--text); }
+.act { font-size: 36px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin: 2px 0 4px; }
+.act.raise { color: var(--accent); }
+.act.call { color: var(--success); }
+.act.fold { color: var(--danger); }
+.act.check { color: var(--text); }
+.handline { font-size: 16px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--subtle); border-radius: 8px; padding: 2px 8px; }
+.eq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; text-align: center; }
+.eq b { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; }
+.eq span { color: var(--muted); font-size: 12px; }
+.tone-call { color: var(--success); }
+.tone-fold { color: var(--danger); }
+.main { padding: 10px 12px 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin: 0 0 10px; }
+.label { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn {
   appearance: none; border: 1px solid var(--line); background: var(--paper); color: var(--text);
-  border-radius: 10px; min-height: 44px; padding: 0 12px; font: inherit; font-weight: 600;
+  border-radius: 10px; min-height: 42px; padding: 0 10px; font: inherit; font-weight: 600;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.btn.on { border-color: var(--focus); background: var(--raise-bg); color: var(--text); }
-.btn.num { min-width: 44px; flex: 1 0 44px; }
-.btn.suit { flex: 1 0 64px; font-size: 22px; min-height: 52px; }
+.btn.on { border-color: var(--focus); background: var(--raise-bg); }
+.btn.num { min-width: 40px; flex: 1 0 40px; }
+.btn.suit { flex: 1 0 56px; font-size: 22px; min-height: 48px; }
 .btn.red { color: var(--danger); }
-.btn.wide { flex: 1 1 140px; }
-.hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
-.explain { font-size: 15px; margin: 10px 0 0; }
-.table-wrap { position: relative; width: 100%; padding-bottom: 92%; margin: 4px 0 8px; }
+.btn.wide { flex: 1 1 120px; }
+.btn.primary { background: var(--focus); color: #fff; border-color: var(--focus); min-height: 46px; font-size: 17px; }
+.slots { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.slot-group { display: flex; flex-direction: column; gap: 4px; }
+.slot-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.face, .empty {
+  width: 40px; height: 54px; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 700; line-height: 1.05; padding: 0; color: var(--text); cursor: pointer; touch-action: manipulation;
+}
+.face.red { color: var(--danger); }
+.empty { border-style: dashed; background: transparent; cursor: default; }
+.ranks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
+.ranks .btn { padding: 0; min-height: 40px; }
+details.seats { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 0 10px 10px; margin: 0 0 10px; }
+details.seats > summary {
+  list-style: none; cursor: pointer; font-weight: 700; font-size: 15px; min-height: 42px;
+  display: flex; align-items: center; justify-content: space-between; touch-action: manipulation;
+}
+details.seats > summary::-webkit-details-marker { display: none; }
+details.seats > summary::after { content: "▾"; color: var(--muted); font-weight: 500; }
+details.seats:not([open]) > summary::after { content: "▸"; }
+.table-wrap { position: relative; width: 100%; padding-bottom: 86%; margin: 6px 0 8px; }
 .table-inner { position: absolute; inset: 0; }
 .felt {
-  position: absolute; left: 18%; top: 20%; width: 64%; height: 60%;
+  position: absolute; left: 20%; top: 22%; width: 60%; height: 56%;
   border-radius: 50%; background: var(--felt); color: var(--felt-ink);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; font-size: 13px; line-height: 1.35; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; pointer-events: none;
 }
 .seat {
-  position: absolute; width: 66px; height: 66px; margin: -33px 0 0 -33px;
+  position: absolute; width: 62px; height: 62px; margin: -31px 0 0 -31px;
   border-radius: 50%; border: 2px solid var(--line); background: var(--paper);
   color: var(--text); font: inherit; font-size: 12px; font-weight: 700;
-  cursor: pointer; padding: 0; line-height: 1.15; -webkit-tap-highlight-color: transparent;
+  cursor: pointer; padding: 0; line-height: 1.15; touch-action: manipulation;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent;
 }
-.seat.me { border-color: var(--focus); background: var(--raise-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 35%, transparent); }
+.seat.me { border-color: var(--focus); background: var(--raise-bg); }
 .seat .d {
   position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--text); color: var(--paper); font-size: 11px; line-height: 20px; font-weight: 800;
@@ -98,89 +107,57 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
 .seat .zh { display: block; font-size: 12px; font-weight: 700; line-height: 1.15; }
 .seat.tight .zh { font-size: 11px; }
 .seat .en { display: block; font-size: 9px; font-weight: 500; color: var(--muted); line-height: 1.1; margin-top: 1px; }
-.slots { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
-.slot-group { display: flex; flex-direction: column; gap: 6px; }
-.slot-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.face, .empty {
-  width: 46px; height: 62px; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-weight: 700; line-height: 1.05; padding: 0; color: var(--text); cursor: pointer;
-}
-.face.red { color: var(--danger); }
-.face.mine { border-width: 2px; border-color: var(--focus); }
-.empty { border-style: dashed; background: transparent; cursor: default; }
-.ranks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-.ranks .btn { padding: 0; min-height: 44px; }
-.result { text-align: left; padding: 16px; border-radius: 16px; border: 1px solid var(--line); margin-top: 4px; }
-.result.raise { background: var(--raise-bg); }
-.result.call { background: var(--call-bg); }
-.result.fold { background: var(--fold-bg); }
-.result.check { background: var(--check-bg); }
-.act { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin: 4px 0 6px; }
-.act.raise, .tone-raise { color: var(--accent); }
-.act.call, .tone-call { color: var(--success); }
-.act.fold, .tone-fold { color: var(--danger); }
-.act.check { color: var(--text); }
-.head { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 8px; }
-.eq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; text-align: center; }
-.eq b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; }
-.eq span { color: var(--muted); font-size: 13px; }
-.foot { color: var(--faint); font-size: 12px; text-align: center; margin: 18px 4px 0; }
-.hand-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.foot { color: var(--faint); font-size: 12px; text-align: center; margin: 8px 12px 0; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>德州扑克练习计算器</h1>
-  <p class="lead">点座位确认位置，再选两张底牌，立刻看到怎么打。加上公共牌，立刻看到牌型和胜率。</p>
-
-  <div class="card">
-    <div class="label">人数</div>
-    <div class="row" id="nums"></div>
-    <div class="table-wrap"><div class="table-inner" id="table"></div></div>
-    <p class="explain" id="explain"></p>
-    <div class="row" style="margin-top:10px">
-      <button type="button" class="btn wide" id="placeD">放庄家</button>
-      <button type="button" class="btn wide" id="moveD">按钮左移一位（下一手）</button>
-    </div>
-    <p class="hint">顺时针：小盲在按钮左边一位，大盲再左边一位。点「按钮左移一位」，D 会转到下一家，你的座位不变。</p>
-  </div>
-
-  <div class="card">
-    <div class="label">前面行动</div>
-    <div class="row" id="situ"></div>
-    <p class="hint" id="situHint" hidden></p>
-  </div>
-
-  <div class="card">
-    <div class="slots">
-      <div class="slot-group">
-        <div class="label">底牌（2 张）</div>
-        <div class="slot-row" id="holeSlots"></div>
+  <div class="results" id="results"></div>
+  <div class="main">
+    <div class="card">
+      <div class="slots">
+        <div class="slot-group">
+          <div class="label">底牌</div>
+          <div class="slot-row" id="holeSlots"></div>
+        </div>
+        <div class="slot-group">
+          <div class="label">公共牌</div>
+          <div class="slot-row" id="boardSlots"></div>
+        </div>
       </div>
-      <div class="slot-group">
-        <div class="label">公共牌（3 到 5 张）</div>
-        <div class="slot-row" id="boardSlots"></div>
+      <div class="ranks" id="ranks"></div>
+      <div class="row" id="suits"></div>
+      <div class="row" style="margin-top:8px" id="situ"></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn primary wide" id="next">下一手</button>
       </div>
     </div>
-    <div class="label" id="pickHint">先点点数，再点花色</div>
-    <div class="ranks" id="ranks"></div>
-    <div class="row" id="suits"></div>
-    <div class="row" style="margin-top:10px">
-      <button type="button" class="btn wide" id="clear">下一手 / 清空</button>
-    </div>
+    <details class="seats" id="seatBox" open>
+      <summary id="seatSummary">人数和座位</summary>
+      <div class="row" id="nums" style="margin-top:4px"></div>
+      <div class="table-wrap"><div class="table-inner" id="table"></div></div>
+      <div class="row">
+        <button type="button" class="btn wide" id="placeD">放庄家</button>
+      </div>
+    </details>
+    <p class="foot">仅用于学习和复盘练习，请勿在真钱牌局中实时使用。</p>
   </div>
-
-  <div id="out"></div>
-  <p class="foot">仅用于学习和复盘练习，请勿在真钱牌局中实时使用。</p>
 </div>
 <script>
+const ENGINE = '"use strict";\nvar RC = new Int32Array(13);\nvar SM = new Int32Array(4);\nvar SC = new Int32Array(4);\nfunction evalCards(cards, n) {\n  RC.fill(0); SM[0]=SM[1]=SM[2]=SM[3]=0; SC[0]=SC[1]=SC[2]=SC[3]=0;\n  var mask = 0, i, c, r, s;\n  for (i = 0; i < n; i++) {\n    c = cards[i]; r = c >> 2; s = c & 3;\n    RC[r]++; SC[s]++; SM[s] |= (1 << r); mask |= (1 << r);\n  }\n  var flushSuit = -1;\n  if (SC[0] >= 5) flushSuit = 0;\n  else if (SC[1] >= 5) flushSuit = 1;\n  else if (SC[2] >= 5) flushSuit = 2;\n  else if (SC[3] >= 5) flushSuit = 3;\n  function straightHi(m) {\n    if ((m & 0x1F00) === 0x1F00) return 12;\n    if ((m & 0x0F80) === 0x0F80) return 11;\n    if ((m & 0x07C0) === 0x07C0) return 10;\n    if ((m & 0x03E0) === 0x03E0) return 9;\n    if ((m & 0x01F0) === 0x01F0) return 8;\n    if ((m & 0x00F8) === 0x00F8) return 7;\n    if ((m & 0x007C) === 0x007C) return 6;\n    if ((m & 0x003E) === 0x003E) return 5;\n    if ((m & 0x001F) === 0x001F) return 4;\n    if ((m & 0x100F) === 0x100F) return 3;\n    return -1;\n  }\n  if (flushSuit >= 0) {\n    var shf = straightHi(SM[flushSuit]);\n    if (shf >= 0) return (8 << 20) | (shf << 16);\n  }\n  var quad = -1, t0 = -1, t1 = -1, p0 = -1, p1 = -1;\n  for (r = 12; r >= 0; r--) {\n    var k = RC[r];\n    if (k === 4) quad = r;\n    else if (k === 3) { if (t0 < 0) t0 = r; else t1 = r; }\n    else if (k === 2) { if (p0 < 0) p0 = r; else if (p1 < 0) p1 = r; }\n  }\n  function topKick(ex0, ex1, need) {\n    var acc = 0, got = 0;\n    for (r = 12; r >= 0 && got < need; r--) {\n      if (RC[r] && r !== ex0 && r !== ex1) { acc = (acc << 4) | r; got++; }\n    }\n    return acc;\n  }\n  if (quad >= 0) return (7 << 20) | (quad << 16) | topKick(quad, -1, 1);\n  if (t0 >= 0 && (t1 >= 0 || p0 >= 0)) {\n    var p = t1 >= 0 ? (p0 >= 0 && p0 > t1 ? p0 : t1) : p0;\n    return (6 << 20) | (t0 << 16) | (p << 12);\n  }\n  if (flushSuit >= 0) {\n    var m = SM[flushSuit], acc = 0, got = 0;\n    for (r = 12; r >= 0 && got < 5; r--) { if (m & (1 << r)) { acc = (acc << 4) | r; got++; } }\n    return (5 << 20) | acc;\n  }\n  var sh = straightHi(mask);\n  if (sh >= 0) return (4 << 20) | (sh << 16);\n  if (t0 >= 0) return (3 << 20) | (t0 << 16) | topKick(t0, -1, 2);\n  if (p0 >= 0 && p1 >= 0) return (2 << 20) | (p0 << 16) | (p1 << 12) | topKick(p0, p1, 1);\n  if (p0 >= 0) return (1 << 20) | (p0 << 16) | topKick(p0, -1, 3);\n  return topKick(-1, -1, 5);\n}\nfunction simulate(hole0, hole1, board, nBoard, opps, iters) {\n  var used = new Uint8Array(52);\n  used[hole0] = 1; used[hole1] = 1;\n  var i;\n  for (i = 0; i < nBoard; i++) used[board[i]] = 1;\n  var deck = new Int32Array(52), dlen = 0, c;\n  for (c = 0; c < 52; c++) if (!used[c]) deck[dlen++] = c;\n  var need = 5 - nBoard, k = need + opps * 2;\n  var work = new Int32Array(7), opp = new Int32Array(7);\n  work[0] = hole0; work[1] = hole1;\n  for (i = 0; i < nBoard; i++) work[2 + i] = board[i];\n  var w = 0, t = 0, l = 0;\n  for (i = 0; i < iters; i++) {\n    var j;\n    for (j = 0; j < k; j++) {\n      var x = j + ((Math.random() * (dlen - j)) | 0);\n      var tmp = deck[j]; deck[j] = deck[x]; deck[x] = tmp;\n    }\n    for (j = 0; j < need; j++) work[2 + nBoard + j] = deck[j];\n    var hs = evalCards(work, 7), best = -1, nb = 0, o;\n    for (o = 0; o < opps; o++) {\n      opp[0] = deck[need + 2 * o];\n      opp[1] = deck[need + 2 * o + 1];\n      for (j = 0; j < 5; j++) opp[2 + j] = (j < nBoard) ? board[j] : deck[j - nBoard];\n      var sc = evalCards(opp, 7);\n      if (sc > best) { best = sc; nb = 1; } else if (sc === best) nb++;\n    }\n    if (hs > best) w++;\n    else if (hs === best) t++;\n    else l++;\n  }\n  return { win: w / iters, tie: t / iters, loss: l / iters, n: iters };\n}';
+const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wDlA9IAUwOyALkCoABrApgALQKPALgLcgKPB0wBQAX6ACQE1QBTA88AzQK5AJ8CuABIAq8ACAxoArUHXAGOBRsBYwTsAKAD4gAPA9EAnwK/AF4CxQAIDFIClAdZASkFAAH6A+4AMgPOAMACxABMArIAIQKvAFwMPwJUB2ABKwUUAcQD9wD0AtwAegLOACACwwDDAbgAVQ0oAt4HdgFnBSsBCAQJARAD6gB3AtkAJALcANwB0wBrDvsBYAhmAboFIQFyBAoBUQPoAMgC3gBKAucA+AHQAFoP4wHqCHwBPQY9AcsEKQGqAw0BCQMUAYoCBAEuAvIATBDKAasJdAGgBkIBFwUdARQEFQE/AwgBwgLpAGYC4gCDEbIBjAqMAVgHXwGDBTYBaQQcAa0DAAENA/8AnALlAP0SnQF3C58B3wdeAREGRAHEBCoB+wMeAWYDBwH6AvQAohSHARgNqAEbCY0B8AaAAeUFWgHLBD8BDwQyAX0DJQH/DD0C3Qg9AaUG8wB9BcAA5wSlAGcEmgDxA4AAtgOFAIwUqwD9DG4ATwlcAFgHSABABkEAogU3ABwFNAD0BDMAjAxsAk0IWQH5BRcBqAT2APwDzQBRA8IA8wLCAI0CvwACDWMClQhZAT8GJQHuBAgBDQTwAHYD4gAVA9AA4ALaAB8NVgI8CE0B9AUcAYgE/gC1A9kAHQPUANgCyABpAroAKA1FAi0IewGcBRUBTwT7AHoD9ADZAuIAZALZAAgCxACbDSwCOAheAacFNQEOBBIBaAPsALUC5wBNAuYA4QHTAL8OCQKmCHIBIQY3AYAEFQFyAwkBygLmAGQC6AAPAusAnw/sAV4JdgGRBksB5AQkAckDJQEfAxQBmgIJAS0CBwHKENMBAQp6AeYGXgFJBTsBFwQWAVkDFwHeAg8BVwIJAQkSqwH3Co4BkQdVAZsFPAGLBB4B0AMaARQDDQGhAgIBQhOmAcYLngFMCHMBVAZRAeoEPQEeBC0BcgMiAfsCEgEeFZUBWA2zAaoJoAFUB4cBIAZXAegEXgEpBFgBpwMyAVcNPgIHCT8B/Qb/ALgF2gAcBbsAbASdAB8EpADRA5wA9w1HAswJSgGZBw0BNgbhAFgF2QDJBLUAdQTGABEEuQAHFpcAKw5sACUKVwDcB0sAoQZHAOAFRABpBUQA4QRAALANfgI4CXoB4gYwAXwFGgF+BPAA4QPsAF4D/QACA/EAeA16Av0IbAGzBjMBJAUIATkEAQGiA+wAGQPqAOQC2gDFDUwC3ghyAXAGMQHeBA4BHgTwAE8D9QDfAt4AjQLXAEUOJQK5CHEBOQY0AcgEIgG9AwgBHgPsAJAC7wBKAvcA2g7oAdsIfgE3BkcBigQuAboDEgHeAhABaAL+AP4B/wASEPUBqQmCAbAGQAEIBTsB+AMuASQDLQGhAi4BQgIdAUUR0wFQCokBRwdpAWcFPQFbBDEBfQMpAdoCJgGDAhMBUxKxAR4LiAHfB2YB4wVUAcQEOQHRAxcBIAMjAbMCDAGKE64BEwyhAXoIgAGDBmkBMQU+ATAERQGFAzYB/gIwAXMVmAHVDb0B0AmYAYoHjQEsBoEBNgV1AU4EaAHKA1cBjg1TApAJQwE/BwUB6QXsADYFyAC5BLkAGwTBAMIDuQB7DmAC7glUAfYHEwF7BvUAlgXiAPgEzQCFBNgAKwTEAOMOXQK5ClsBbggpAeUGBwH8BfkATgXwAOoE3ACABOEAQxeSAJYPbgAXC2MAsQhfAD0HWgAgBlQAegVWAAQFVABrDlEC1AltAUMHNAG7BSAB2AT9APUD8QCtA/UANwPuAMQOLAK+CZEBMQc3AYMFHQGRBAwB2AP+AEED/gD5AuoABA8SAoMJcgH/BjcBYgUgAU0EJgGOAxYBHwPxALMC6gDJDwYCswl+AdkGQgFGBTABCwQmAVYDFwHWAhEBcwIAAVQQ4AHrCYoB7AZUAS8FQQEXBDoBPgNSAa0CNQFKAi0BqBHNAYAKnAF3B2cBkwVWAV8EQAGPAzAB9gIyAXgCKwGyEq8BVwuSAQgIfwEhBk0BxQQ5Af4DQwFbAzQBvQIeARoUmQG3DIwB1wiGAZwGZwF2BWUBcARSAacDSwEyAzsBgxWPARkOswErCqQB2AeaAVgGiAE3BX8BZQRmAdwDaAGjDT0CBAlSAewGAAGkBecA3QTDAE8EwwDjA6kAlAOlAGkOPgK4CVEBnQcWASsG8QBQBeAAkATPADIEuQDfA7oA7w5DAncKXQFECBABrgYLAdIF5QAIBd0ApATYADUEzgCqDyECGgtjAbcIJwFNBxABOwbyAIYF6gD2BOkAmgTdAH4YcwCZEFkACQxYAFcJVQCvB1sAnwZZALcFVQBwBVkAfQ8cAoUKYQHpBzUBLgYsASEF+ABABP8AygP5AFgD8QD7D/sBcApzAdkHMQEMBiUB4wQdAQkEBQGUAwMBGwP6AHUQ6AGNCnUBoQdEAQ4GGwGwBCYB8wMQAXID/AAAAwoBMRHNAaEKkQGQB0wB+gVDAagELQHLAy0BNwMcAbQCEwGkEbgByAqDAaIHSQHeBUMBpQQ2AcYDIwEIAygBkAIdAfMSkwHZC4IBbAheAXgGUAEOBToBHAQ3AVcDKQHaAicBiBSKAe4MkgE7CX4B3QZxAWwFXgGwBEYB0AM/AUwDQQHSFWYBCQ6XAQcKkwG/B4MBLAZ4AfMEYAFDBGEBfQNUAcYNKgL4CE0Btwb+AFMF5gCaBN8ADwS7AMoDvwA6A6wAsQ4eApkJXQE9Bw8B3AX/ACAF3wBlBMgAFATQAKsDxABbDxoCXQpQAQkIJwGkBg8BhQX3AOIE6ABvBNkADwTVABcQGQJQC1YBswgzATgHEAEnBgABUAXyALkE9wCGBOQAvhAIAuoLWgE9CR0BaAclAZEGAQHHBf0AFQXsAKgE5wB7GWwA1xFbADINUgB4ClAAhQhNACMHVwBEBlIAngVdALUQygFXC1ABdwg/AbIGFwFwBQ8BjQQCAfwDAQGcAwEBJhG2AU8LXgF0CDUBogYjAYwFEwFzBAgB6QMBAWYDAgHdEacBdQtuAYAIQgGIBikBWQUxAYIEKgHLAyMBVgMfAawSkQGpC2MBgQhNAXsGLQFIBSkBUAQjAaQDIwEVAyABoRNyAUUMgAGbCFkBlAZDAWAFNgFdBCwBogMhAQIDHgH0FE8BUA1+AYUJZQFQB1gB5QVJAe8EQAEQBCcBhAMuATUWTQHCDpABmwqKATQIewGTBm0BZQVcAYEETQHnA1IBkw4PAncJXQFQBwcBsAX7ANUE1gA7BNIAzgPHAEUDvgDtDg8CqAlUAUcHGwG+BQIBvgTmAEkE1gCzA98AiAPUALAPEAJZCmQBwwclAUoGGgFqBfcAvwTxAC8E4ADSA9QAYBAJAgwLeAF2CDUB4gYDAeoF/QARBfAAlQT7ADUE6wAbEdMB5gtgAR8JGAGEByUBbgYIAckF9QAEBeQAkwTdANwRrQGDDFIBywk4ARcIGAEFBw0BIwYNAXgF9AANBeUAuBpjAF8TUAB/DmAAaQtUAF4JVgC5B08AwwZOABgGVgALEpwBTQxNAUkJLQFqBx8BPwYVARQFFwFiBBQB0APzAL8SdAFhDFEBMAkzAWYHMQEIBiEBAQUnAWcEEAHZAw4BQBN1AZ4MTgF1CTIBTQcwARsGKQEiBSABSgQZAa0DFAEXFEMBPA1NAa8JNwF/ByYBEgYiARUFFQE8BBIBpAMPAToVPQHiDWcBAQpMAcIHUAFUBjwBMQUpAWkEDwGpAxQBthYkARUPXwEMC3UBiQhbAeEGUQHHBVQB7ARYASYEMQGzD+kB9wlPAYgHHwHiBQcBBAXnAFcE2gDkA8UAewPEAAwQ4AEqCnABdgccAT8GEgEzBfUAYgTqANQD4QCaA+QA/w/xAXMKbwHDByMBVgYPAUIFCgGLBOsAGgTvAMMD7wDiEO0BWAtlAWEIQwHjBiwBuAUgAfcEAQF3BPwA/gP5ALARxAG9C1EBCwkyAXEHIQFyBhUBkAUEAdIE8QBxBP4AjRKhAcYMXwH5CSQBJAgIAeoGGwEMBv0APQX+AAUF6QDtEnsBdw1MAbwKKAGtCAkBoQcQAXcGAQHdBfUARgX5AAocSwDLFFAA6g9RAOQMTAA8ClQAqghdAG8HUACgBk4AeBNjAXcNQgE6Ci8BdAgbAdAGIQHiBRkBEQUqAW0EKAHtE0UBnA0+AXwKJgFxCBwB/QYcAb0FGAH2BBcBVwQMAQMVNQE3Di0BgQoqAW8IHwGaBhQBzAUWAd0E/gA2BAYBGRYkAdAOJwHQCjMBwQgbAQQHGwHJBR0BHgUPAV8EGwFKFwYBwA9AAXcLUAH/CEgBWAc2AQAGLgElBTABgwQcAYcQ0gGlCncB1AcrAVgGFAFbBfgAoQT/ACYE7gC1A+YA+hDWAdAKcQEYCD0BUwYrAZ8FEQG3BAEBKAQGAbUD+QBNEdUBAAt4AU0IRAGZBjEBngUpAcMEGgFPBBMBugMLAZoRxAE9C3wBfQhBAb0GMQGYBSsBFQUZAW0EHwHcAx0BJhKvAQIMcgElCUkBeAcjAS4GIwF7BRoBzQQTAUwEEAEHE4YB+gxZAfkJNAEYCCgB5gYpAfQFBwFABRUBvAQIAaETdQGuDUgBvQokAd8IKQFVBxwBlQYQAdIFDQFgBRABoRRUAZcOMgGJCyABpgkPAUAIEAFXByABVwYMAeAFCAE4HUYAWhZPAJgRVQAADlUAVwtfAJ8JYQBMCGQAUwd0AAYVKwHIDh0BVQscAWQJFgEGCBwBwwYlAdYFJgE5BRYB+BUFARwPIQGwCxYBYAkQAeMHEgHXBg8B/wUAASYFEQHaFv8A4Q8RAUQMGgHPCRIBTwgnAQMHHQEVBhYBNQUFARMY7ADOEBcBtwwyARQKIQFeCCsBHgctARMGKgFeBSkBhxGnAScLfgEwCC0BugYGAa0F+wD+BAQBcQTgABIE2gDwEbsBhAtkAWgIQAHlBiMBzQUgAfUEDAFuBPIACQTrABISwwHcC3UB5AhCAQ0HKQEBBh0BPgUhAXoEBAEHBP4AnhKsASgMegEMCU0BTAdBAQAGMQFBBSgBgwQgARcEEQHmEpMBVQxqAT8JQwGBBy8BOQYlAXcFJgGjBB8BPwQaAd0TdQE8DWIB8gk1ARUIIwHVBicB7wUPARcFCwGTBAgBYRRKAQ0OUQHuCjgB9QgdAYcHEAGLBgUBygUEASoFDgEnFTkBuA4uAakLHQGXCQgBKwgQATUHCAFbBgcB2QUMAQcWEAHxDxQBxgwGAcwKGgEoCQ0BQQgPAS4HDgGQBhIBJx5CALMXRwAqE0sAbA9QAPIMVwATC00AbwlbAGgIWAA1FuYAnw/4AB0MAAH1CfkAfggEAUEH+wBcBv4AjwXwAEwX3gB5EPwAuAwGATgKDAHCCPYAUgfxAIIG/gDCBfoAgxjZAC4R+AAyDQgB5AoVAQ8JGAHOBw8BvwYHAeAFCQHJEpIB6gt8AekISQEqB0EBBQYWAVEFBQG9BPYASwTWAA0TlgE7DIwBOQlOAUcHOwElBhcBVgUTAbwE+gBfBPsAcBOkAakMgAFPCV8Bcgc0ATcGIwGTBSAB2gQMAVgEEAHOE5YB3AyBAb4JbwHIB1EBbQZHAbkFJgHpBCgBeAQgAUQUhgFlDXQB3wlYARAINwG2BisB1gUgAQIFLwGaBBEBYBRkAYcNaQEnCjwBUQgyAesGKQHkBSgBTQUMAa8EFAFGFTMBMg5EARYLKAH4CBoBpQchAYcGDAHeBRcBLAX4ANUVGwFLDygB8gscAcQJDwFeCAoBPgcNAWYG+QC1BfkAvRYBAVEQDgETDQsB5woWAVEJBQEpCP0ATAcOAZoGBQERF+sA4BD5AH4N7wBTC/UAugn4AIII+wCcB/UA/Ab1ACsfQABPGT8A3BRJAIkRSwDTDkUAXwxJAP8KTgCoCVEAbBfQAP4Q3AB9DdsA4ArSAFIJ6QAXCO4ABQfdAEUG5QDTGLUA4BHmANgN9gB4C/0AywnpAH4I3wBNB+wAigbaANYTmgGwDH4BnglMAboHLgGUBiEBywUbATEFAQG7BO8ALBSTATENmwHlCW4B/AdHAb4GOQH0BSEBQAUMAZAEFgGUFJABbg2BAR0KggEiCFUB7gZLAfcFOAFSBSABvQQYASAVgAELDowBQwqIAU4IVAEOBz0BGAZEAVcFOgHXBCcBjBVzAVEOewGYCmcBuwhFAUEHSQE1Bj0BcwU2AdkEIQG8FUwBlA5fAQELWwHWCDkBeAc5AY4GKQHGBRcBKgUFASwWNwEHD10Bews7AXQJLAHnBxUBzgYYAQIGFAFiBQUB4BYOAfQPKwFQDCABTQoaAa4IEAGEBw4BoAYFAdsF9QCSF/YAGxEQAZANFgE3Cw0BrAkJAV8IBgF4BwkB2wYFAf8X3AB8EfMAAA72AKgL8gAaCu0A7ggBAf4H/QAYB/EAdRi5AOAR7ABqDuIAOgznAJ0K2QB6CdgAdgjdAKcH0AAIIDYA0ho6AI0WOgAuEzsAgRBEAH8ONwCvDD8AQgs9ADIZsgCOEs4AvA7SAE4M1ACCCsgAGwnNAPcHwQAaB8MApRV7AV4OhAHXCoIB4AhfAZ0HXAF1BkIB2AUfAVQFEgETFnMBwQ6TAQgLigEGCXgBnQdeAbkGSgEBBjoBbQUkAUIWewEeD5oBSAuHAUoJegHLB2wBwAZwAeEFUwFpBUABgxZ1AW4PhgGWC4sBbAmCAfcHfAHjBm0BLAZaAZgFSgHWFlgBYA+HAXILfgFYCW0BsQdfAc0GTwEMBkkBWAVEATsXTQHvD3MB7gtnAXkJcwEYCGABGAdSAS4GRQF4BUUBuhcwAVQQTgGDDEkBBgpRAX4IRQFRB0kBjwYnAdYFGQGuFw0BlxBDAdUMOAGHCkUBzgg4AaQHJgHgBg0BCAYjAbMY3wAGEgoB4g0mAY0LGwH2CSMBqwgXAaIHFwH9BhgB7RjTAIES8wCuDvoA+AsEAWcK5QAvCQEBOwgFAV4H9ACaGbYAEhPRACIP2wDODOcAAAvuANUJ5wC9CNwA2gfRAN0ZmwBNE8gAzQ/HAGsNwADKC8YAnwq5AFUJxwB8CLcAQyEzAHUcNgC/GD4AhhU2AEgTOADgEDgAJw82AFwNMQA=';
+
 (function () {
+  var engine = (new Function(ENGINE + "; return {evalCards:evalCards,simulate:simulate};"))();
+  var evalCards = engine.evalCards, simulate = engine.simulate;
+
   var RANKS = "23456789TJQKA";
   var RN = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
   var SUITS = ["♠","♥","♦","♣"];
-
+  var ZH_ACT = { fold: "弃牌", call: "跟注", raise: "加注", check: "过牌" };
+  var POS_ZH = { "UTG": "枪口位", "UTG+1": "枪口+1", "MP": "中位", "LJ": "低劫位", "HJ": "劫持位", "CO": "关煞位", "BTN": "按钮位", "SB": "小盲", "BB": "大盲", "BTN/SB": "按钮/小盲" };
+  function posZh(pos) { return POS_ZH[pos] || pos; }
+  function posFull(pos) { return pos === "BTN" ? "按钮位（庄家，BTN）" : posZh(pos) + "（" + pos + "）"; }
   function positionsFor(n) {
     switch (n) {
       case 2: return ["BTN/SB", "BB"];
@@ -195,32 +172,7 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
   }
   function posOf(hero, dealer, n) { return positionsFor(n)[(hero - dealer + n) % n]; }
   function firstToAct(n) { return n === 2 ? "BTN/SB" : n === 3 ? "SB" : "UTG"; }
-  var POS_ZH = { "UTG": "枪口位", "UTG+1": "枪口+1", "MP": "中位", "LJ": "低劫位", "HJ": "劫持位", "CO": "关煞位", "BTN": "按钮位", "SB": "小盲", "BB": "大盲", "BTN/SB": "按钮/小盲" };
-  function posZh(pos) { return POS_ZH[pos] || pos; }
-  function posFull(pos) { return pos === "BTN" ? "按钮位（庄家，BTN）" : posZh(pos) + "（" + pos + "）"; }
-  function explainPos(n, pos) {
-    if (pos === "CO" && n <= 4) return "你在按钮右边一位，叫关煞位（CO）。这张桌子人少，你也是翻牌前最先行动的人，要收紧一点。";
-    var map = {
-      "BTN/SB": "两人桌里，按钮位（庄家）同时也是小盲（BTN/SB）。你翻牌前先行动，翻牌后最后一个行动。",
-      "BTN": "你在按钮位（庄家，BTN），翻牌后最后一个行动，可玩的牌最多。",
-      "SB": "你在按钮左边一位，叫小盲（SB）。已经投下小盲，但翻牌后要先行动，比较吃亏。",
-      "BB": "你在按钮左边两位，叫大盲（BB）。已经投下大盲，没人加注时可以过牌看牌。",
-      "CO": "你在按钮右边一位，叫关煞位（CO），翻牌后较晚行动。",
-      "HJ": "你在关煞位前一位，叫劫持位（HJ），位置中等偏后，可玩的牌比前面多。",
-      "LJ": "你在低劫位（LJ），位置中等，可以比前面稍宽一点。",
-      "MP": "你在中位（MP），位置一般，不要玩太宽。",
-      "UTG+1": "你在枪口+1（UTG+1），仍然很早，要打得偏紧。",
-      "UTG": "你在枪口位（UTG），翻牌前最先行动，后面的人都还没说话，只能打最强的牌。"
-    };
-    return map[pos] || "";
-  }
 
-  function handKey(a, b) {
-    var r1 = a >> 2, r2 = b >> 2, s = (a & 3) === (b & 3);
-    if (r1 < r2) { var t = r1; r1 = r2; r2 = t; }
-    if (r1 === r2) return RANKS[r1] + RANKS[r2];
-    return RANKS[r1] + RANKS[r2] + (s ? "s" : "o");
-  }
   function expand(spec) {
     var out = [];
     spec.split(/\s+/).forEach(function (raw) {
@@ -243,13 +195,9 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
     return out;
   }
   var OPEN = {
-    UTG9: "88+ ATs+ KQs AQo+",
-    UTG8: "77+ ATs+ KJs+ QJs AQo+",
-    UTG7: "77+ ATs+ A5s KJs+ QJs AQo+",
-    UTG6: "66+ ATs+ A5s KTs+ QTs+ JTs AJo+ KQo",
-    UTG1: "77+ ATs+ KJs+ QJs AQo+",
-    MP: "66+ ATs+ A5s KTs+ QJs JTs AQo+ KQo",
-    LJ: "66+ ATs+ A5s KTs+ QTs+ JTs AJo+ KQo",
+    UTG9: "88+ ATs+ KQs AQo+", UTG8: "77+ ATs+ KJs+ QJs AQo+", UTG7: "77+ ATs+ A5s KJs+ QJs AQo+",
+    UTG6: "66+ ATs+ A5s KTs+ QTs+ JTs AJo+ KQo", UTG1: "77+ ATs+ KJs+ QJs AQo+",
+    MP: "66+ ATs+ A5s KTs+ QJs JTs AQo+ KQo", LJ: "66+ ATs+ A5s KTs+ QTs+ JTs AJo+ KQo",
     HJ: "44+ A8s+ A5s A4s K9s+ Q9s+ J9s+ T9s 98s 87s ATo+ KJo+ QJo",
     CO: "22+ A2s+ K8s+ Q9s+ J9s+ T8s+ 98s 87s 76s 65s ATo+ KTo+ QTo+ JTo",
     BTN: "22+ A2s+ K2s+ Q4s+ J7s+ T7s+ 96s+ 86s+ 75s+ 65s 54s A8o+ K9o+ Q9o+ J9o+ T9o 98o",
@@ -297,127 +245,51 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
     expand(f.call).forEach(function (k) { c[k] = 1; });
     return function (k) { return r[k] ? "raise" : c[k] ? "call" : "fold"; };
   }
-  function handTag(key) {
-    var r1 = RANKS.indexOf(key[0]), r2 = RANKS.indexOf(key[1]);
-    if (key.length === 2) {
-      if (r1 >= 9) return "大对子，翻牌就领先很多";
-      if (r1 >= 5) return "中等对子，牌力扎实";
-      return "小对子，主要靠翻出三条赚钱";
-    }
-    var suited = key[2] === "s";
-    if (r1 >= 8 && r2 >= 8) return suited ? "两张大牌还同花" : "两张大牌";
-    if (suited && key[0] === "A") return "同花 A，能听最大的同花";
-    if (suited && r1 - r2 <= 2) return "同花连张，容易听顺子和同花";
-    if (suited) return "同花牌，有听同花的潜力";
-    return "不同花、牌力分散，容易被压制";
+  function handKey(a, b) {
+    var r1 = a >> 2, r2 = b >> 2, s = (a & 3) === (b & 3);
+    if (r1 < r2) { var t = r1; r1 = r2; r2 = t; }
+    if (r1 === r2) return RANKS[r1] + RANKS[r2];
+    return RANKS[r1] + RANKS[r2] + (s ? "s" : "o");
   }
-  function advise(a, b, n, pos, facing) {
-    var key = handKey(a, b);
-    var act = classify(n, pos, facing)(key);
-    var order = positionsFor(n);
-    var behind = Math.max(0, order.length - 1 - order.indexOf(pos));
-    var tag = handTag(key);
-    var inPos = pos === "BTN" || pos === "CO" || pos === "BTN/SB";
-    if (!facing) {
-      if (act === "raise" && pos === "BB") return { action: act, headline: "加注", sizing: "加到约 3.5 个大盲", reason: tag + "。没人加注、只有人补盲时，这手牌够强，可以加注拿下主动权。" };
-      if (act === "raise") return { action: act, headline: "加注开局", sizing: (pos === "SB" || pos === "BTN/SB") ? "加到约 3 个大盲" : "加到约 2.5 到 3 个大盲", reason: tag + "。在 " + posFull(pos) + " 这手牌属于可以开局的牌，不要只跟注。" };
-      if (act === "check") return { action: act, headline: "过牌看牌", sizing: "无需再投入筹码", reason: key + " 不算强。没人加注时你可以免费看翻牌；若有人加注，请改选“前面有人加注”。" };
-      return { action: "fold", headline: "弃牌", sizing: "这手牌不入池", reason: tag + "。你在 " + posFull(pos) + "，后面还有 " + behind + " 位没行动，这手牌不在开局范围里。位置越靠后，可玩的牌越多。" };
-    }
-    if (act === "raise") return { action: act, headline: "加注（3bet）", sizing: inPos ? "再加到对方下注的约 3 倍" : "再加到对方下注的约 4 倍（位置不利，加大一点）", reason: tag + "。这是顶级强牌，面对加注要主动再加，把底池做大。" };
-    if (act === "call") {
-      if (pos === "BB") return { action: act, headline: "跟注", sizing: "补足差额即可", reason: tag + "。你已经投了大盲，价格便宜，可以放宽跟注，再看翻牌。" };
-      return { action: act, headline: "跟注", sizing: "只跟注，不再加", reason: tag + "。牌力不错但没强到要 3bet，跟注看翻牌最稳。位置越靠后，能跟的牌越多。" };
-    }
-    return { action: "fold", headline: "弃牌", sizing: "放弃这手牌", reason: tag + "。面对加注，对手范围偏强，这手牌容易被压制，弃牌最稳。" + (pos === "BB" ? "大盲已有投入，所以跟注范围已经比别的位置宽。" : "靠后的位置跟注范围会更宽。") };
-  }
+  function actionOf(a, b, n, pos, facing) { return classify(n, pos, facing)(handKey(a, b)); }
 
-  function evalCards(cards) {
-    var cnt = [0,0,0,0,0,0,0,0,0,0,0,0,0], sc = [0,0,0,0], sm = [0,0,0,0], mask = 0, i, c, r, s;
-    for (i = 0; i < cards.length; i++) { c = cards[i]; r = c >> 2; s = c & 3; cnt[r]++; sc[s]++; sm[s] |= 1 << r; mask |= 1 << r; }
-    function sh(m) {
-      for (var h = 12; h >= 4; h--) { var w = 0x1f << (h - 4); if ((m & w) === w) return h; }
-      if ((m & 0x100f) === 0x100f) return 3;
-      return -1;
-    }
-    function mk(cat, tb, fs) {
-      var sco = cat, j;
-      for (j = 0; j < 5; j++) sco = sco * 13 + (j < tb.length ? tb[j] : 0);
-      return { score: sco, cat: cat, tb: tb, fs: fs };
-    }
-    var fs = -1;
-    for (s = 0; s < 4; s++) if (sc[s] >= 5) fs = s;
-    if (fs >= 0) { var hh = sh(sm[fs]); if (hh >= 0) return mk(8, [hh], fs); }
-    var trips = [], pairs = [], quad = -1;
-    for (r = 12; r >= 0; r--) {
-      if (cnt[r] === 4) quad = r;
-      else if (cnt[r] === 3) trips.push(r);
-      else if (cnt[r] === 2) pairs.push(r);
-    }
-    function kick(ex, n) {
-      var o = [];
-      for (var rr = 12; rr >= 0 && o.length < n; rr--) if (cnt[rr] > 0 && ex.indexOf(rr) < 0) o.push(rr);
-      return o;
-    }
-    if (quad >= 0) return mk(7, [quad].concat(kick([quad], 1)), -1);
-    if (trips.length >= 1 && (trips.length >= 2 || pairs.length >= 1)) {
-      var p = trips.length >= 2 ? Math.max(trips[1], pairs.length ? pairs[0] : -1) : pairs[0];
-      return mk(6, [trips[0], p], -1);
-    }
-    if (fs >= 0) {
-      var t = [];
-      for (r = 12; r >= 0 && t.length < 5; r--) if (sm[fs] & (1 << r)) t.push(r);
-      return mk(5, t, fs);
-    }
-    var h2 = sh(mask);
-    if (h2 >= 0) return mk(4, [h2], -1);
-    if (trips.length) return mk(3, [trips[0]].concat(kick([trips[0]], 2)), -1);
-    if (pairs.length >= 2) return mk(2, [pairs[0], pairs[1]].concat(kick([pairs[0], pairs[1]], 1)), -1);
-    if (pairs.length === 1) return mk(1, [pairs[0]].concat(kick([pairs[0]], 3)), -1);
-    return mk(0, kick([], 5), -1);
-  }
   function describeBest(hole, board) {
-    var all = hole.concat(board), e = evalCards(all), tb = e.tb, ranks = [], title = "", detail = "";
-    function win(h) { return h === 3 ? [3,2,1,0,12] : [h,h-1,h-2,h-3,h-4]; }
-    var wheel = (e.cat === 4 || e.cat === 8) && tb[0] === 3;
-    if (e.cat === 8) { ranks = win(tb[0]); if (tb[0] === 12) { title = "皇家同花顺"; detail = "同花色的 A K Q J 10"; } else { title = "同花顺"; detail = wheel ? "A2345 轮子同花顺（5 高）" : RN[tb[0]] + " 高同花顺"; } }
-    else if (e.cat === 7) { ranks = [tb[0],tb[0],tb[0],tb[0],tb[1]]; title = "四条"; detail = "四张 " + RN[tb[0]] + "，带 " + RN[tb[1]] + " 踢脚"; }
-    else if (e.cat === 6) { ranks = [tb[0],tb[0],tb[0],tb[1],tb[1]]; title = "葫芦"; detail = RN[tb[0]] + " 三条带 " + RN[tb[1]] + " 一对"; }
-    else if (e.cat === 5) { ranks = tb.slice(); title = "同花"; detail = RN[tb[0]] + " 高同花"; }
-    else if (e.cat === 4) { ranks = win(tb[0]); title = "顺子"; detail = wheel ? "A2345 轮子顺（5 高，最小的顺子）" : RN[tb[0]] + " 高顺子"; }
-    else if (e.cat === 3) { ranks = [tb[0],tb[0],tb[0],tb[1],tb[2]]; title = "三条"; detail = "三张 " + RN[tb[0]] + "，踢脚 " + RN[tb[1]] + " " + RN[tb[2]]; }
-    else if (e.cat === 2) { ranks = [tb[0],tb[0],tb[1],tb[1],tb[2]]; title = "两对"; detail = RN[tb[0]] + " 和 " + RN[tb[1]] + "，踢脚 " + RN[tb[2]]; }
-    else if (e.cat === 1) { ranks = [tb[0],tb[0],tb[1],tb[2],tb[3]]; title = "一对"; detail = "一对 " + RN[tb[0]] + "，踢脚 " + RN[tb[1]] + " " + RN[tb[2]] + " " + RN[tb[3]]; }
-    else { ranks = tb.slice(); title = "高牌"; detail = RN[tb[0]] + " 高，没有成牌"; }
-    var used = [], cards = [], i, r, pick, j, c;
-    for (i = 0; i < ranks.length; i++) {
-      r = ranks[i]; pick = undefined;
-      for (j = 0; j < all.length; j++) {
-        c = all[j];
-        if ((c >> 2) === r && used.indexOf(c) < 0 && (e.fs < 0 || (c & 3) === e.fs)) { pick = c; break; }
-      }
-      if (pick !== undefined) { used.push(pick); cards.push(pick); }
-    }
-    var usesHole = false;
-    for (i = 0; i < cards.length; i++) if (hole.indexOf(cards[i]) >= 0) usesHole = true;
-    return { title: title, detail: detail, cards: cards, usesHole: usesHole };
+    var all = hole.concat(board), e = evalCards(Int32Array.from(all), all.length);
+    var cat = e >> 20, titles = ["高牌","一对","两对","三条","顺子","同花","葫芦","四条","同花顺"];
+    var title = titles[cat] || "高牌";
+    var nibble = function (sh) { return (e >> sh) & 15; };
+    if (cat === 8 && nibble(16) === 12) title = "皇家同花顺";
+    else if (cat === 8 && nibble(16) === 3) title = "同花顺 · A2345";
+    else if (cat === 8) title = RN[nibble(16)] + " 高同花顺";
+    else if (cat === 7) title = "四条 " + RN[nibble(16)];
+    else if (cat === 6) title = "葫芦 " + RN[nibble(16)] + "/" + RN[nibble(12)];
+    else if (cat === 5) title = RN[nibble(16)] + " 高同花";
+    else if (cat === 4 && nibble(16) === 3) title = "顺子 · A2345";
+    else if (cat === 4) title = RN[nibble(16)] + " 高顺子";
+    else if (cat === 3) title = "三条 " + RN[nibble(16)];
+    else if (cat === 2) title = "两对 " + RN[nibble(16)] + "/" + RN[nibble(12)];
+    else if (cat === 1) title = "一对 " + RN[nibble(16)];
+    else title = RN[nibble(16)] + " 高牌";
+    return { title: title, cat: cat };
   }
   function findDraws(hole, board) {
-    if (board.length < 3 || board.length > 4) return null;
-    var all = hole.concat(board), e = evalCards(all), seen = {}, tips = [], outSet = {}, i, c, s, r;
+    if (board.length < 3 || board.length > 4) return [];
+    var all = hole.concat(board), e = evalCards(Int32Array.from(all), all.length);
+    var cat = e >> 20, seen = {}, tips = [], i, c, s, r;
     for (i = 0; i < all.length; i++) seen[all[i]] = 1;
-    if (e.cat < 5) {
+    if (cat < 5) {
       for (s = 0; s < 4; s++) {
         var n = 0, mine = 0;
         for (i = 0; i < all.length; i++) if ((all[i] & 3) === s) n++;
         for (i = 0; i < hole.length; i++) if ((hole[i] & 3) === s) mine++;
         if (n === 4 && mine >= 1) {
-          tips.push("同花听牌：差一张 " + SUITS[s]);
-          for (r = 0; r < 13; r++) { c = r * 4 + s; if (!seen[c]) outSet[c] = 1; }
+          var fo = 0;
+          for (r = 0; r < 13; r++) { c = r * 4 + s; if (!seen[c]) fo++; }
+          tips.push("同花听牌 " + fo + " 张");
         }
       }
     }
-    if (e.cat < 4) {
+    if (cat < 4) {
       var rm = 0, hm = 0, wins = [0x100f], rs = [];
       for (i = 0; i < all.length; i++) rm |= 1 << (all[i] >> 2);
       for (i = 0; i < hole.length; i++) hm |= 1 << (hole[i] >> 2);
@@ -432,77 +304,157 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
         if (ok) rs.push(r);
       }
       if (rs.length) {
+        var outs = 0;
+        for (i = 0; i < rs.length; i++) for (s = 0; s < 4; s++) { c = rs[i] * 4 + s; if (!seen[c]) outs++; }
         var open = rs.length === 2 && (rs[1] - rs[0] === 5 || (rs[0] === 4 && rs[1] === 12));
-        var label = rs.length === 1 ? "卡顺听牌：只差 1 种点数" : open ? "两头顺听牌：两端任意一张都能成顺" : rs.length === 2 ? "双卡顺听牌：两种点数都能成顺" : "多重顺子听牌：多种点数能成顺";
-        tips.push(label);
-        for (i = 0; i < rs.length; i++) for (s = 0; s < 4; s++) { c = rs[i] * 4 + s; if (!seen[c]) outSet[c] = 1; }
+        var label = rs.length === 1 ? "卡顺听牌" : open ? "两头顺听牌" : rs.length === 2 ? "双卡顺听牌" : "多重顺听牌";
+        tips.push(label + " " + outs + " 张");
       }
     }
-    if (!tips.length) return null;
-    return { tips: tips, outs: Object.keys(outSet).length };
-  }
-  function simulate(hole, board, opps, n) {
-    var used = {}, deck = [], i, c;
-    for (i = 0; i < hole.length; i++) used[hole[i]] = 1;
-    for (i = 0; i < board.length; i++) used[board[i]] = 1;
-    for (c = 0; c < 52; c++) if (!used[c]) deck.push(c);
-    var need = 5 - board.length, k = need + opps * 2, w = 0, t = 0, l = 0, eq = 0;
-    for (i = 0; i < n; i++) {
-      for (var j = 0; j < k; j++) {
-        var x = j + Math.floor(Math.random() * (deck.length - j));
-        var tmp = deck[j]; deck[j] = deck[x]; deck[x] = tmp;
-      }
-      var full = board.concat(deck.slice(0, need));
-      var hs = evalCards(hole.concat(full)).score;
-      var best = -1, nb = 0, o;
-      for (o = 0; o < opps; o++) {
-        var sc = evalCards([deck[need + 2 * o], deck[need + 2 * o + 1]].concat(full)).score;
-        if (sc > best) { best = sc; nb = 1; } else if (sc === best) nb++;
-      }
-      if (hs > best) { w++; eq += 1; }
-      else if (hs === best) { t++; eq += 1 / (nb + 1); }
-      else l++;
-    }
-    return { win: w / n, tie: t / n, loss: l / n, equity: eq / n };
+    return tips;
   }
 
-  var ZH = { fold: "弃牌", call: "跟注", raise: "加注", check: "过牌" };
+  function holeIndex(a, b) {
+    var r1 = a >> 2, r2 = b >> 2, suited = (a & 3) === (b & 3);
+    if (r1 < r2) { var t = r1; r1 = r2; r2 = t; }
+    if (r1 === r2) return r1 * 13 + r2;
+    return suited ? r1 * 13 + r2 : r2 * 13 + r1;
+  }
+  var TABLE = (function () {
+    var bin = atob(PREFLOP_B64), u8 = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Uint16Array(u8.buffer);
+  })();
+  function preflopEq(a, b, opps) {
+    var base = (holeIndex(a, b) * 8 + (opps - 1)) * 2;
+    var win = TABLE[base] / 10000, tie = TABLE[base + 1] / 10000;
+    return { win: win, tie: tie, loss: 1 - win - tie, n: 40000 };
+  }
+
   var state = { n: 6, dealer: 0, hero: 0, placingD: false, situ: "open", hole: [], board: [], rank: null, suit: null };
+  var eq = null, jobId = 0, worker = null, workerUrl = null;
+
+  function makeWorker() {
+    if (worker) { try { worker.terminate(); } catch (e) {} }
+    try {
+      var src = ENGINE + "; onmessage=function(e){var m=e.data,W=0,T=0,L=0,N=0;function run(it){var r=simulate(m.hole0,m.hole1,m.board,m.nBoard,m.opps,it);W+=r.win*r.n;T+=r.tie*r.n;L+=r.loss*r.n;N+=r.n;return{id:m.id,win:W/N,tie:T/N,loss:L/N,n:N};}var q=Math.min(m.quick||2000,m.total||20000);postMessage(Object.assign(run(q),{phase:'quick'}));while(N<m.total){var ch=Math.min(2000,m.total-N);var ph=(N+ch>=m.total)?'done':'update';postMessage(Object.assign(run(ch),{phase:ph}));}};";
+      var blob = new Blob([src], { type: "application/javascript" });
+      if (workerUrl) URL.revokeObjectURL(workerUrl);
+      workerUrl = URL.createObjectURL(blob);
+      worker = new Worker(workerUrl);
+      worker.onmessage = function (e) {
+        var m = e.data;
+        if (m.id !== jobId) return;
+        eq = { win: m.win, tie: m.tie, loss: m.loss, n: m.n };
+        renderResults();
+      };
+      return true;
+    } catch (err) {
+      worker = null;
+      return false;
+    }
+  }
+  makeWorker();
+
+  var fallbackTimer = 0;
+  function cancelJob() {
+    jobId++;
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; }
+    if (worker) { try { worker.terminate(); } catch (e) {} worker = null; makeWorker(); }
+  }
+  function startEquity() {
+    cancelJob();
+    eq = null;
+    if (state.hole.length !== 2) return;
+    var opps = state.n - 1;
+    if (state.board.length === 0) {
+      eq = preflopEq(state.hole[0], state.hole[1], opps);
+      return;
+    }
+    var id = jobId;
+    var msg = { id: id, hole0: state.hole[0], hole1: state.hole[1], board: state.board.slice(), nBoard: state.board.length, opps: opps, quick: 2000, total: 20000 };
+    if (worker) {
+      try { worker.postMessage(msg); return; } catch (e) {}
+    }
+    var accW = 0, accT = 0, accL = 0, accN = 0;
+    function add(iters) {
+      var r = simulate(msg.hole0, msg.hole1, msg.board, msg.nBoard, msg.opps, iters);
+      accW += r.win * r.n; accT += r.tie * r.n; accL += r.loss * r.n; accN += r.n;
+      eq = { win: accW / accN, tie: accT / accN, loss: accL / accN, n: accN };
+    }
+    var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    while (accN < 2000) {
+      add(Math.min(400, 2000 - accN));
+      var now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      if (now - t0 >= 50) break;
+    }
+    function more() {
+      if (id !== jobId) return;
+      if (accN >= 20000) return;
+      add(Math.min(2000, 20000 - accN));
+      renderResults();
+      if (accN < 20000) fallbackTimer = setTimeout(more, 0);
+    }
+    fallbackTimer = setTimeout(more, 0);
+  }
 
   function usedHas(c) { return state.hole.indexOf(c) >= 0 || state.board.indexOf(c) >= 0; }
   function addCard(c) {
-    if (state.hole.indexOf(c) >= 0) { state.hole = state.hole.filter(function (x) { return x !== c; }); return; }
-    if (state.board.indexOf(c) >= 0) { state.board = state.board.filter(function (x) { return x !== c; }); return; }
-    if (state.hole.length < 2) state.hole.push(c);
-    else if (state.board.length < 5) state.board.push(c);
+    if (state.hole.indexOf(c) >= 0) { state.hole = state.hole.filter(function (x) { return x !== c; }); startEquity(); return; }
+    if (state.board.indexOf(c) >= 0) { state.board = state.board.filter(function (x) { return x !== c; }); startEquity(); return; }
+    if (state.hole.length < 2) { state.hole.push(c); startEquity(); }
+    else if (state.board.length < 5) { state.board.push(c); startEquity(); }
   }
   function tryAdd() {
     if (state.rank === null || state.suit === null) return;
     var c = state.rank * 4 + state.suit;
     if (!usedHas(c) && (state.hole.length < 2 || state.board.length < 5)) addCard(c);
+    else { state.rank = null; state.suit = null; }
     state.rank = null; state.suit = null;
   }
   function pct(x) { return (x * 100).toFixed(1) + "%"; }
   function isRed(s) { return s === 1 || s === 2; }
-  function faceHtml(c, mine, clickable) {
+  function faceHtml(c, clickable) {
     var red = isRed(c & 3) ? " red" : "";
-    var mineC = mine ? " mine" : "";
     var attr = clickable ? ' data-card="' + c + '"' : "";
-    return '<button type="button" class="face' + red + mineC + '"' + attr + '>' + RN[c >> 2] + "<span>" + SUITS[c & 3] + "</span></button>";
+    return '<button type="button" class="face' + red + '"' + attr + ">" + RN[c >> 2] + "<span>" + SUITS[c & 3] + "</span></button>";
   }
   function emptyHtml() { return '<div class="empty"></div>'; }
 
+  function renderResults() {
+    var n = state.n, pos = posOf(state.hero, state.dealer, n);
+    var facing = state.situ === "raise" && pos !== firstToAct(n);
+    var html = '<div class="posline">' + n + " 人 · " + posFull(pos) + "</div>";
+    if (state.hole.length === 2) {
+      var act = actionOf(state.hole[0], state.hole[1], n, pos, facing);
+      html += '<div class="act ' + act + '">' + ZH_ACT[act] + "</div>";
+      if (state.board.length >= 3) {
+        var best = describeBest(state.hole, state.board);
+        var draws = findDraws(state.hole, state.board);
+        html += '<div class="handline"><span>' + best.title + "</span>";
+        if (draws.length) {
+          html += '<span class="tags">';
+          for (var i = 0; i < draws.length; i++) html += '<span class="tag">' + draws[i] + "</span>";
+          html += "</span>";
+        }
+        html += "</div>";
+      }
+      if (eq) {
+        html += '<div class="eq"><div><b class="tone-call">' + pct(eq.win) + "</b><span>胜</span></div>";
+        html += "<div><b>" + pct(eq.tie) + "</b><span>平</span></div>";
+        html += '<div><b class="tone-fold">' + pct(eq.loss) + "</b><span>负</span></div></div>";
+      }
+    }
+    document.getElementById("results").innerHTML = html;
+  }
+
   function render() {
     var n = state.n, pos = posOf(state.hero, state.dealer, n);
-    var facingWanted = state.situ === "raise";
-    var first = firstToAct(n);
-    var facing = facingWanted && pos !== first;
-
-    var nums = "";
-    for (var i = 2; i <= 9; i++) nums += '<button type="button" class="btn num' + (i === n ? " on" : "") + '" data-n="' + i + '">' + i + "</button>";
+    document.getElementById("seatSummary").textContent = n + " 人桌 · " + posFull(pos);
+    var nums = "", i;
+    for (i = 2; i <= 9; i++) nums += '<button type="button" class="btn num' + (i === n ? " on" : "") + '" data-n="' + i + '">' + i + "</button>";
     document.getElementById("nums").innerHTML = nums;
-
-    var html = '<div class="felt">' + n + " 人桌<br>顺时针 ↻</div>";
+    var html = '<div class="felt">' + n + " 人桌</div>";
     for (i = 0; i < n; i++) {
       var ang = (2 * Math.PI * i) / n;
       var x = 50 + 38 * Math.sin(ang);
@@ -515,87 +467,43 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
       html += '<button type="button" class="' + cls + '" data-seat="' + i + '" style="left:' + x + "%;top:" + y + '%">' + d + me + who + "</button>";
     }
     document.getElementById("table").innerHTML = html;
-    document.getElementById("explain").textContent = explainPos(n, pos);
     document.getElementById("placeD").className = "btn wide" + (state.placingD ? " on" : "");
     document.getElementById("placeD").textContent = state.placingD ? "点座位放 D" : "放庄家";
-
     var situ = '<button type="button" class="btn wide' + (state.situ === "open" ? " on" : "") + '" data-situ="open">没人入池</button>';
     situ += '<button type="button" class="btn wide' + (state.situ === "raise" ? " on" : "") + '" data-situ="raise">前面有人加注</button>';
     document.getElementById("situ").innerHTML = situ;
-    var sh = document.getElementById("situHint");
-    if (facingWanted && pos === first) {
-      sh.hidden = false;
-      sh.textContent = "你在 " + posFull(pos) + "，是翻牌前最先行动的人，前面没有人加注。下面按“没人入池”来算。";
-    } else { sh.hidden = true; }
-
     var hs = "", bs = "", k;
-    for (k = 0; k < 2; k++) hs += state.hole[k] !== undefined ? faceHtml(state.hole[k], false, true) : emptyHtml();
-    for (k = 0; k < 5; k++) bs += state.board[k] !== undefined ? faceHtml(state.board[k], false, true) : emptyHtml();
+    for (k = 0; k < 2; k++) hs += state.hole[k] !== undefined ? faceHtml(state.hole[k], true) : emptyHtml();
+    for (k = 0; k < 5; k++) bs += state.board[k] !== undefined ? faceHtml(state.board[k], true) : emptyHtml();
     document.getElementById("holeSlots").innerHTML = hs;
     document.getElementById("boardSlots").innerHTML = bs;
-    document.getElementById("pickHint").textContent = state.hole.length < 2 ? "先点点数，再点花色。选满两张底牌立刻出建议。" : (state.board.length < 3 ? "再选公共牌（至少 3 张），立刻看出牌型和胜率。" : "还可再加转牌、河牌。点已选的牌可取消。");
-
     var ranks = "";
     for (k = 12; k >= 0; k--) ranks += '<button type="button" class="btn' + (state.rank === k ? " on" : "") + '" data-rank="' + k + '">' + RN[k] + "</button>";
     document.getElementById("ranks").innerHTML = ranks;
-    var suits = "";
+    var suits = "", full = state.hole.length >= 2 && state.board.length >= 5;
     for (k = 0; k < 4; k++) {
       var taken = state.rank !== null && usedHas(state.rank * 4 + k);
-      var full = state.hole.length >= 2 && state.board.length >= 5;
       suits += '<button type="button" class="btn suit' + (isRed(k) ? " red" : "") + (state.suit === k ? " on" : "") + '"' + (taken || full ? " disabled" : "") + ' data-suit="' + k + '">' + SUITS[k] + "</button>";
     }
     document.getElementById("suits").innerHTML = suits;
-
-    var out = "";
-    if (state.hole.length === 2) {
-      var adv = advise(state.hole[0], state.hole[1], n, pos, facing);
-      out += '<div class="card result ' + adv.action + '">';
-      out += '<div class="hand-row">' + faceHtml(state.hole[0], false, false) + faceHtml(state.hole[1], false, false) + "</div>";
-      out += '<div class="act ' + adv.action + '">' + ZH[adv.action] + "</div>";
-      out += '<p class="head">' + adv.headline + "</p>";
-      out += '<p class="sub">' + adv.sizing + "</p>";
-      out += "<p>" + adv.reason + "</p></div>";
-    }
-    if (state.hole.length === 2 && state.board.length >= 3) {
-      var best = describeBest(state.hole, state.board);
-      var draws = findDraws(state.hole, state.board);
-      var sim = simulate(state.hole, state.board, n - 1, 20000);
-      out += '<div class="card">';
-      out += '<div class="label">你现在最好的五张牌</div>';
-      out += '<div class="hand-row">';
-      for (k = 0; k < best.cards.length; k++) out += faceHtml(best.cards[k], state.hole.indexOf(best.cards[k]) >= 0, false);
-      out += "</div>";
-      out += '<div class="act">' + best.title + "</div>";
-      out += '<p class="sub">' + best.detail + "</p>";
-      if (!best.usesHole) out += "<p>这手牌全在公共牌上，你的底牌没参与，别人也可能有同样的牌。</p>";
-      if (draws) {
-        out += "<p>" + draws.tips.join("；") + "</p>";
-        var mult = state.board.length === 3 ? 4 : 2;
-        out += '<p class="sub">出牌数 ' + draws.outs + " 张。二四法则：" + draws.outs + " × " + mult + " ≈ " + Math.min(draws.outs * mult, 100) + "%。" + (state.board.length === 3 ? "翻牌圈还有两张牌要发，出牌数乘 4。" : "转牌圈只剩一张牌，出牌数乘 2。") + "这只是估算。</p>";
-      } else {
-        out += "<p>" + (state.board.length >= 5 ? "河牌已发完，没有牌可听了。" : "目前没有明显的同花或顺子听牌。") + "</p>";
-      }
-      out += '<div class="eq"><div><b class="tone-call">' + pct(sim.win) + "</b><span>胜</span></div>";
-      out += "<div><b>" + pct(sim.tie) + "</b><span>平</span></div>";
-      out += '<div><b class="tone-fold">' + pct(sim.loss) + "</b><span>负</span></div></div>";
-      out += '<p class="sub">对 ' + (n - 1) + " 个随机对手，在浏览器里模拟 2 万次。把平分按份额折算，期望份额约 " + pct(sim.equity) + "。真实对手不是随机的，这只是学习参考。</p>";
-      out += "</div>";
-    }
-    document.getElementById("out").innerHTML = out;
+    renderResults();
   }
 
   document.querySelector(".wrap").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-n], [data-seat], [data-situ], [data-rank], [data-suit], [data-card], #placeD, #moveD, #clear");
+    var t = e.target.closest("[data-n], [data-seat], [data-situ], [data-rank], [data-suit], [data-card], #placeD, #next");
     if (!t) return;
     if (t.id === "placeD") { state.placingD = !state.placingD; render(); return; }
-    if (t.id === "moveD") { state.dealer = (state.dealer + 1) % state.n; state.placingD = false; render(); return; }
-    if (t.id === "clear") { state.hole = []; state.board = []; state.rank = null; state.suit = null; render(); return; }
-    if (t.dataset.n) { state.n = +t.dataset.n; state.dealer %= state.n; state.hero %= state.n; render(); return; }
+    if (t.id === "next") {
+      state.hole = []; state.board = []; state.rank = null; state.suit = null;
+      state.dealer = (state.dealer + 1) % state.n;
+      cancelJob(); eq = null; render(); return;
+    }
+    if (t.dataset.n) { state.n = +t.dataset.n; state.dealer %= state.n; state.hero %= state.n; startEquity(); render(); return; }
     if (t.dataset.seat) {
       var s = +t.dataset.seat;
       if (state.placingD) { state.dealer = s; state.placingD = false; }
       else state.hero = s;
-      render(); return;
+      startEquity(); render(); return;
     }
     if (t.dataset.situ) { state.situ = t.dataset.situ; render(); return; }
     if (t.dataset.rank) { state.rank = +t.dataset.rank; tryAdd(); render(); return; }
