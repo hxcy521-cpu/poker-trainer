@@ -155,9 +155,9 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
   var RN = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
   var SUITS = ["♠","♥","♦","♣"];
   var ZH_ACT = { fold: "弃牌", call: "跟注", raise: "加注", check: "过牌" };
-  var POS_ZH = { "UTG": "枪口位", "UTG+1": "枪口+1", "MP": "中位", "LJ": "低劫位", "HJ": "劫持位", "CO": "关煞位", "BTN": "按钮位", "SB": "小盲", "BB": "大盲", "BTN/SB": "按钮/小盲" };
+  var POS_ZH = { "UTG": "枪口位", "UTG+1": "枪口+1", "MP": "中位", "LJ": "低劫位", "HJ": "劫持位", "CO": "关煞位", "BTN": "庄家位", "SB": "小盲", "BB": "大盲", "BTN/SB": "庄家/小盲" };
   function posZh(pos) { return POS_ZH[pos] || pos; }
-  function posFull(pos) { return pos === "BTN" ? "按钮位（庄家，BTN）" : posZh(pos) + "（" + pos + "）"; }
+  function posFull(pos) { return posZh(pos); }
   function positionsFor(n) {
     switch (n) {
       case 2: return ["BTN/SB", "BB"];
@@ -461,14 +461,14 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
       var y = 50 + 36 * Math.cos(ang);
       var code = positionsFor(n)[(i - state.dealer + n) % n];
       var cls = "seat" + (i === state.hero ? " me" : "") + (code === "BTN/SB" ? " tight" : "");
-      var d = i === state.dealer ? '<span class="d">D</span>' : "";
+      var d = i === state.dealer ? '<span class="d">庄</span>' : "";
       var me = i === state.hero ? '<span class="me-tag">我</span>' : "";
       var who = '<span class="zh">' + posZh(code) + '</span><span class="en">' + code + "</span>";
       html += '<button type="button" class="' + cls + '" data-seat="' + i + '" style="left:' + x + "%;top:" + y + '%">' + d + me + who + "</button>";
     }
     document.getElementById("table").innerHTML = html;
     document.getElementById("placeD").className = "btn wide" + (state.placingD ? " on" : "");
-    document.getElementById("placeD").textContent = state.placingD ? "点座位放 D" : "放庄家";
+    document.getElementById("placeD").textContent = state.placingD ? "点座位放庄" : "放庄家";
     var situ = '<button type="button" class="btn wide' + (state.situ === "open" ? " on" : "") + '" data-situ="open">没人入池</button>';
     situ += '<button type="button" class="btn wide' + (state.situ === "raise" ? " on" : "") + '" data-situ="raise">前面有人加注</button>';
     document.getElementById("situ").innerHTML = situ;
