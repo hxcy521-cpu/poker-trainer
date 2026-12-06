@@ -70,7 +70,7 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
 .btn.wide { flex: 1 1 140px; }
 .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
 .explain { font-size: 15px; margin: 10px 0 0; }
-.table-wrap { position: relative; width: 100%; padding-bottom: 86%; margin: 4px 0 8px; }
+.table-wrap { position: relative; width: 100%; padding-bottom: 92%; margin: 4px 0 8px; }
 .table-inner { position: absolute; inset: 0; }
 .felt {
   position: absolute; left: 18%; top: 20%; width: 64%; height: 60%;
@@ -79,16 +79,25 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
   text-align: center; font-size: 13px; line-height: 1.35; pointer-events: none;
 }
 .seat {
-  position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  position: absolute; width: 66px; height: 66px; margin: -33px 0 0 -33px;
   border-radius: 50%; border: 2px solid var(--line); background: var(--paper);
-  color: var(--text); font: inherit; font-size: 10px; font-weight: 700;
+  color: var(--text); font: inherit; font-size: 12px; font-weight: 700;
   cursor: pointer; padding: 0; line-height: 1.15; -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .seat.me { border-color: var(--focus); background: var(--raise-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 35%, transparent); }
 .seat .d {
   position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--text); color: var(--paper); font-size: 11px; line-height: 20px; font-weight: 800;
 }
+.seat .me-tag {
+  position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+  background: var(--focus); color: #fff; font-size: 10px; line-height: 16px;
+  padding: 0 6px; border-radius: 8px; font-weight: 700;
+}
+.seat .zh { display: block; font-size: 12px; font-weight: 700; line-height: 1.15; }
+.seat.tight .zh { font-size: 11px; }
+.seat .en { display: block; font-size: 9px; font-weight: 500; color: var(--muted); line-height: 1.1; margin-top: 1px; }
 .slots { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
 .slot-group { display: flex; flex-direction: column; gap: 6px; }
 .slot-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -186,19 +195,22 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
   }
   function posOf(hero, dealer, n) { return positionsFor(n)[(hero - dealer + n) % n]; }
   function firstToAct(n) { return n === 2 ? "BTN/SB" : n === 3 ? "SB" : "UTG"; }
+  var POS_ZH = { "UTG": "枪口位", "UTG+1": "枪口+1", "MP": "中位", "LJ": "低劫位", "HJ": "劫持位", "CO": "关煞位", "BTN": "按钮位", "SB": "小盲", "BB": "大盲", "BTN/SB": "按钮/小盲" };
+  function posZh(pos) { return POS_ZH[pos] || pos; }
+  function posFull(pos) { return pos === "BTN" ? "按钮位（庄家，BTN）" : posZh(pos) + "（" + pos + "）"; }
   function explainPos(n, pos) {
-    if (pos === "CO" && n <= 4) return "你在按钮右边一位，叫关煞位 CO。这张桌子人少，你也是翻牌前最先行动的人，要收紧一点。";
+    if (pos === "CO" && n <= 4) return "你在按钮右边一位，叫关煞位（CO）。这张桌子人少，你也是翻牌前最先行动的人，要收紧一点。";
     var map = {
-      "BTN/SB": "两人桌里，按钮同时也是小盲。你翻牌前先行动，翻牌后最后一个行动。",
-      "BTN": "你在按钮位（庄家），翻牌后最后一个行动，可玩的牌最多。",
-      "SB": "你在按钮左边一位，叫小盲 SB。已经投下小盲，但翻牌后要先行动，比较吃亏。",
-      "BB": "你在按钮左边两位，叫大盲 BB。已经投下大盲，没人加注时可以过牌看牌。",
-      "CO": "你在按钮右边一位，叫关煞位 CO，翻牌后较晚行动。",
-      "HJ": "你在关煞位前一位，叫劫持位 HJ，位置中等偏后，可玩的牌比前面多。",
-      "LJ": "你在捞杰克 LJ，位置中等，可以比前面稍宽一点。",
-      "MP": "你在中位 MP，位置一般，不要玩太宽。",
-      "UTG+1": "你在枪口后一位 UTG+1，仍然很早，要打得偏紧。",
-      "UTG": "你在枪口位 UTG，翻牌前最先行动，后面的人都还没说话，只能打最强的牌。"
+      "BTN/SB": "两人桌里，按钮位（庄家）同时也是小盲（BTN/SB）。你翻牌前先行动，翻牌后最后一个行动。",
+      "BTN": "你在按钮位（庄家，BTN），翻牌后最后一个行动，可玩的牌最多。",
+      "SB": "你在按钮左边一位，叫小盲（SB）。已经投下小盲，但翻牌后要先行动，比较吃亏。",
+      "BB": "你在按钮左边两位，叫大盲（BB）。已经投下大盲，没人加注时可以过牌看牌。",
+      "CO": "你在按钮右边一位，叫关煞位（CO），翻牌后较晚行动。",
+      "HJ": "你在关煞位前一位，叫劫持位（HJ），位置中等偏后，可玩的牌比前面多。",
+      "LJ": "你在低劫位（LJ），位置中等，可以比前面稍宽一点。",
+      "MP": "你在中位（MP），位置一般，不要玩太宽。",
+      "UTG+1": "你在枪口+1（UTG+1），仍然很早，要打得偏紧。",
+      "UTG": "你在枪口位（UTG），翻牌前最先行动，后面的人都还没说话，只能打最强的牌。"
     };
     return map[pos] || "";
   }
@@ -308,9 +320,9 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
     var inPos = pos === "BTN" || pos === "CO" || pos === "BTN/SB";
     if (!facing) {
       if (act === "raise" && pos === "BB") return { action: act, headline: "加注", sizing: "加到约 3.5 个大盲", reason: tag + "。没人加注、只有人补盲时，这手牌够强，可以加注拿下主动权。" };
-      if (act === "raise") return { action: act, headline: "加注开局", sizing: (pos === "SB" || pos === "BTN/SB") ? "加到约 3 个大盲" : "加到约 2.5 到 3 个大盲", reason: tag + "。在 " + pos + " 这手牌属于可以开局的牌，不要只跟注。" };
+      if (act === "raise") return { action: act, headline: "加注开局", sizing: (pos === "SB" || pos === "BTN/SB") ? "加到约 3 个大盲" : "加到约 2.5 到 3 个大盲", reason: tag + "。在 " + posFull(pos) + " 这手牌属于可以开局的牌，不要只跟注。" };
       if (act === "check") return { action: act, headline: "过牌看牌", sizing: "无需再投入筹码", reason: key + " 不算强。没人加注时你可以免费看翻牌；若有人加注，请改选“前面有人加注”。" };
-      return { action: "fold", headline: "弃牌", sizing: "这手牌不入池", reason: tag + "。你在 " + pos + "，后面还有 " + behind + " 位没行动，这手牌不在开局范围里。位置越靠后，可玩的牌越多。" };
+      return { action: "fold", headline: "弃牌", sizing: "这手牌不入池", reason: tag + "。你在 " + posFull(pos) + "，后面还有 " + behind + " 位没行动，这手牌不在开局范围里。位置越靠后，可玩的牌越多。" };
     }
     if (act === "raise") return { action: act, headline: "加注（3bet）", sizing: inPos ? "再加到对方下注的约 3 倍" : "再加到对方下注的约 4 倍（位置不利，加大一点）", reason: tag + "。这是顶级强牌，面对加注要主动再加，把底池做大。" };
     if (act === "call") {
@@ -495,13 +507,12 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
       var ang = (2 * Math.PI * i) / n;
       var x = 50 + 38 * Math.sin(ang);
       var y = 50 + 36 * Math.cos(ang);
-      var lab = positionsFor(n)[(i - state.dealer + n) % n];
-      if (lab === "BTN/SB") lab = "D/SB";
-      if (lab === "UTG+1") lab = "U+1";
-      var cls = "seat" + (i === state.hero ? " me" : "");
+      var code = positionsFor(n)[(i - state.dealer + n) % n];
+      var cls = "seat" + (i === state.hero ? " me" : "") + (code === "BTN/SB" ? " tight" : "");
       var d = i === state.dealer ? '<span class="d">D</span>' : "";
-      var who = i === state.hero ? "我<br>" + lab : lab;
-      html += '<button type="button" class="' + cls + '" data-seat="' + i + '" style="left:' + x + "%;top:" + y + '%">' + d + who + "</button>";
+      var me = i === state.hero ? '<span class="me-tag">我</span>' : "";
+      var who = '<span class="zh">' + posZh(code) + '</span><span class="en">' + code + "</span>";
+      html += '<button type="button" class="' + cls + '" data-seat="' + i + '" style="left:' + x + "%;top:" + y + '%">' + d + me + who + "</button>";
     }
     document.getElementById("table").innerHTML = html;
     document.getElementById("explain").textContent = explainPos(n, pos);
@@ -514,7 +525,7 @@ h1 { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.02
     var sh = document.getElementById("situHint");
     if (facingWanted && pos === first) {
       sh.hidden = false;
-      sh.textContent = "你在 " + pos + "，是翻牌前最先行动的人，前面没有人加注。下面按“没人入池”来算。";
+      sh.textContent = "你在 " + posFull(pos) + "，是翻牌前最先行动的人，前面没有人加注。下面按“没人入池”来算。";
     } else { sh.hidden = true; }
 
     var hs = "", bs = "", k;
