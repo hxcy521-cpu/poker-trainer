@@ -457,7 +457,7 @@ const PREFLOP_B64 = 'ZxOxAKsLfABoCFEA6wZBAPcFNQBnBS8AEwUqAL8EJgBXC20CKgddAS4F+wD
     var html = '<div class="felt">' + n + " 人桌</div>";
     for (i = 0; i < n; i++) {
       var ang = (2 * Math.PI * i) / n;
-      var x = 50 + 38 * Math.sin(ang);
+      var x = 50 - 38 * Math.sin(ang);
       var y = 50 + 36 * Math.cos(ang);
       var code = positionsFor(n)[(i - state.dealer + n) % n];
       var cls = "seat" + (i === state.hero ? " me" : "") + (code === "BTN/SB" ? " tight" : "");
